@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiniHamilton — F1, F2 &amp; GT3 News</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Archivo+Expanded:wght@700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap');
+
+  :root{
+    --bg: #0B0D0F;
+    --bg-raised: #14171B;
+    --bg-card: #181C20;
+    --line: #262B31;
+    --line-soft: #1E2227;
+    --text: #F2F3F1;
+    --text-dim: #9BA1A8;
+    --text-faint: #5B6169;
+    --signal: #F5D033;
+    --signal-dim: #8A7A24;
+    --tele: #3E8EF7;
+    --tele-dim: #1E3A5F;
+    --danger: #E0503A;
+    --green: #4CA972;
+    --radius: 3px;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--signal); color:#0B0D0F;}
+
+  a{color:inherit; text-decoration:none;}
+  img{max-width:100%; display:block;}
+
+  .wrap{max-width:1180px; margin:0 auto; padding:0 24px;}
+
+  h1,h2,h3,h4{
+    font-family:'Archivo Expanded', sans-serif;
+    text-transform:uppercase;
+    letter-spacing:0.01em;
+    font-weight:800;
+  }
+
+  .mono{font-family:'IBM Plex Mono', monospace;}
+
+  /* ---------- Ticker ---------- */
+  .ticker{
+    background:var(--signal);
+    color:#0B0D0F;
+    overflow:hidden;
+    white-space:nowrap;
+    position:relative;
+    height:34px;
+    display:flex;
+    align-items:center;
+  }
+  .ticker-track{
+    display:inline-flex;
+    align-items:center;
+    animation: scroll-left 38s linear infinite;
+    padding-left:100%;
+  }
+  .ticker-track span{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    font-weight:600;
+    letter-spacing:0.02em;
+    padding-right:56px;
+    text-transform:uppercase;
+  }
+  @keyframes scroll-left{
+    0%{transform:translateX(0);}
+    100%{transform:translateX(-100%);}
+  }
+
+  /* ---------- Header ---------- */
+  header.site{
+    border-bottom:1px solid var(--line);
+    position:sticky;
+    top:0;
+    background:rgba(11,13,15,0.92);
+    backdrop-filter:blur(8px);
+    z-index:50;
+  }
+  .nav-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    height:68px;
+  }
+  .brand{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+  }
+  .brand-mark{
+    font-family:'Archivo Expanded', sans-serif;
+    font-weight:800;
+    font-size:21px;
+    letter-spacing:-0.01em;
+    text-transform:uppercase;
+  }
+  .brand-mark span{color:var(--signal);}
+  .brand-tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    color:var(--text-faint);
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    border-left:1px solid var(--line);
+    padding-left:10px;
+  }
+  nav.main{display:flex; gap:2px;}
+  nav.main a{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    font-weight:500;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    color:var(--text-dim);
+    padding:9px 14px;
+    border-radius:var(--radius);
+    transition:color .15s, background .15s;
+  }
+  nav.main a:hover{color:var(--text); background:var(--bg-raised);}
+  .updated-badge{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    color:var(--text-faint);
+    letter-spacing:0.03em;
+  }
+  .dot-live{
+    width:6px; height:6px; border-radius:50%;
+    background:var(--green);
+    box-shadow:0 0 0 3px rgba(76,169,114,0.18);
+  }
+  .mobile-toggle{display:none;}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    border-bottom:1px solid var(--line);
+    padding:52px 0 40px;
+    position:relative;
+  }
+  .hero-grid{
+    display:grid;
+    grid-template-columns:1.5fr 1fr;
+    gap:48px;
+    align-items:start;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--signal);
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    margin-bottom:14px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .eyebrow::before{
+    content:'';
+    width:16px; height:2px;
+    background:var(--signal);
+  }
+  .hero h1{
+    font-size:clamp(32px, 4.4vw, 52px);
+    line-height:1.03;
+    margin-bottom:18px;
+    max-width:15ch;
+  }
+  .hero p.lede{
+    color:var(--text-dim);
+    font-size:16.5px;
+    max-width:52ch;
+    margin-bottom:22px;
+  }
+  .hero-meta{
+    display:flex;
+    gap:24px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--text-faint);
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+  }
+
+  /* standings mini panel in hero */
+  .panel{
+    background:var(--bg-card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+  }
+  .panel-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:13px 16px;
+    border-bottom:1px solid var(--line);
+  }
+  .panel-head h3{
+    font-size:12.5px;
+    letter-spacing:0.06em;
+  }
+  .panel-head .mono{
+    font-size:10.5px;
+    color:var(--text-faint);
+  }
+  .standings-row{
+    display:grid;
+    grid-template-columns:28px 1fr auto auto;
+    gap:10px;
+    align-items:center;
+    padding:11px 16px;
+    border-bottom:1px solid var(--line-soft);
+    font-size:13.5px;
+  }
+  .standings-row:last-child{border-bottom:none;}
+  .standings-row .pos{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--text-faint);
+  }
+  .standings-row .driver{font-weight:600;}
+  .standings-row .team{
+    display:block;
+    font-size:11px;
+    color:var(--text-faint);
+    font-weight:400;
+  }
+  .standings-row .pts{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:var(--text);
+  }
+  .standings-row .gap{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--tele);
+    min-width:52px;
+    text-align:right;
+  }
+  .standings-row.leader .gap{color:var(--signal);}
+
+  /* ---------- Section headers ---------- */
+  .section{padding:56px 0;}
+  .section.alt{background:var(--bg-raised); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+  .section-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    margin-bottom:28px;
+    gap:20px;
+    flex-wrap:wrap;
+  }
+  .section-head h2{font-size:26px;}
+  .section-head .sub{
+    color:var(--text-dim);
+    font-size:14px;
+    max-width:44ch;
+  }
+  .section-tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--text-faint);
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+  }
+
+  /* ---------- News grid ---------- */
+  .news-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  .news-card{
+    background:var(--bg);
+    padding:22px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    transition:background .15s;
+  }
+  .news-card:hover{background:var(--bg-card);}
+  .news-card .tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--tele);
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .news-card .tag::before{
+    content:'';
+    width:5px; height:5px;
+    background:var(--tele);
+    border-radius:1px;
+  }
+  .news-card h3{
+    font-family:'Archivo', sans-serif;
+    text-transform:none;
+    font-weight:700;
+    font-size:16.5px;
+    line-height:1.28;
+    letter-spacing:0;
+  }
+  .news-card p{
+    color:var(--text-dim);
+    font-size:13.5px;
+    line-height:1.55;
+    flex:1;
+  }
+  .news-card .meta{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    color:var(--text-faint);
+    display:flex;
+    justify-content:space-between;
+    padding-top:10px;
+    border-top:1px solid var(--line-soft);
+  }
+  .news-card.feature{
+    grid-column:span 2;
+    grid-row:span 2;
+    padding:28px;
+  }
+  .news-card.feature .tag{color:var(--signal);}
+  .news-card.feature .tag::before{background:var(--signal);}
+  .news-card.feature h3{font-size:23px; line-height:1.2;}
+  .news-card.feature p{font-size:14.5px;}
+
+  /* ---------- Driver cards ---------- */
+  .driver-grid{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:14px;
+  }
+  .driver-card{
+    background:var(--bg-card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    overflow:hidden;
+    transition:border-color .15s;
+  }
+  .driver-card:hover{border-color:var(--text-faint);}
+  .driver-photo{
+    aspect-ratio:4/3;
+    background:linear-gradient(160deg, #1a1e23, #0d0f11);
+    display:flex;
+    align-items:flex-end;
+    padding:14px;
+    position:relative;
+  }
+  .driver-num{
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:600;
+    font-size:34px;
+    color:var(--line);
+    position:absolute;
+    top:10px;
+    right:14px;
+  }
+  .driver-photo .initials{
+    font-family:'Archivo Expanded', sans-serif;
+    font-weight:800;
+    font-size:15px;
+    color:var(--text-faint);
+  }
+  .driver-info{padding:14px;}
+  .driver-info .name{font-weight:600; font-size:14.5px; margin-bottom:2px;}
+  .driver-info .team{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    color:var(--text-faint);
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    margin-bottom:10px;
+  }
+  .driver-info .note{
+    font-size:12.5px;
+    color:var(--text-dim);
+    line-height:1.5;
+  }
+
+  /* ---------- Feeder series split ---------- */
+  .feeder-split{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  .feeder-col{background:var(--bg); padding:26px;}
+  .feeder-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:18px;
+    padding-bottom:14px;
+    border-bottom:1px solid var(--line);
+  }
+  .feeder-head h3{font-size:17px;}
+  .feeder-head .badge{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    padding:3px 8px;
+    border-radius:20px;
+    letter-spacing:0.05em;
+  }
+  .badge.f2{background:var(--tele-dim); color:#A9CBF8;}
+  .badge.gt3{background:#3A2A0E; color:#F5D033;}
+  .feed-row{
+    display:grid;
+    grid-template-columns:22px 1fr auto;
+    gap:10px;
+    align-items:baseline;
+    padding:10px 0;
+    border-bottom:1px solid var(--line-soft);
+    font-size:13.5px;
+  }
+  .feed-row:last-child{border-bottom:none;}
+  .feed-row .pos{
+    font-family:'IBM Plex Mono', monospace;
+    color:var(--text-faint);
+    font-size:12px;
+  }
+  .feed-row .who{font-weight:500;}
+  .feed-row .who small{
+    display:block;
+    color:var(--text-faint);
+    font-weight:400;
+    font-size:11px;
+  }
+  .feed-row .val{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    color:var(--text-dim);
+  }
+  .feeder-note{
+    margin-top:16px;
+    font-size:12.5px;
+    color:var(--text-dim);
+    line-height:1.6;
+    padding-top:14px;
+    border-top:1px solid var(--line-soft);
+  }
+
+  /* ---------- Calendar strip ---------- */
+  .cal-strip{
+    display:flex;
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+    overflow-x:auto;
+  }
+  .cal-item{
+    background:var(--bg);
+    min-width:150px;
+    padding:16px 18px;
+    flex:1;
+  }
+  .cal-item.next{background:var(--bg-card); border-top:2px solid var(--signal);}
+  .cal-item .rnd{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    color:var(--text-faint);
+    letter-spacing:0.06em;
+    margin-bottom:8px;
+  }
+  .cal-item .rnd.hl{color:var(--signal);}
+  .cal-item .gp{font-weight:600; font-size:14px; margin-bottom:4px;}
+  .cal-item .dt{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--text-dim);
+  }
+
+  /* ---------- Footer ---------- */
+  footer{
+    border-top:1px solid var(--line);
+    padding:36px 0;
+  }
+  .footer-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:16px;
+  }
+  .footer-row .mono{
+    font-size:11px;
+    color:var(--text-faint);
+    letter-spacing:0.03em;
+  }
+  .footer-links{display:flex; gap:18px;}
+  .footer-links a{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--text-dim);
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+  }
+  .footer-links a:hover{color:var(--signal);}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:920px){
+    nav.main{display:none;}
+    .hero-grid{grid-template-columns:1fr;}
+    .news-grid{grid-template-columns:1fr;}
+    .news-card.feature{grid-column:span 1;}
+    .driver-grid{grid-template-columns:repeat(2,1fr);}
+    .feeder-split{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div class="ticker">
+  <div class="ticker-track mono" id="tickerTrack"></div>
+</div>
+
+<header class="site">
+  <div class="wrap nav-row">
+    <div class="brand">
+      <span class="brand-mark">MINI<span>HAMILTON</span></span>
+      <span class="brand-tag">F1 · F2 · GT3 wire</span>
+    </div>
+    <nav class="main">
+      <a href="#news">News</a>
+      <a href="#drivers">Drivers</a>
+      <a href="#feeders">F2 / GT3</a>
+      <a href="#calendar">Calendar</a>
+    </nav>
+    <div class="updated-badge">
+      <span class="dot-live"></span>
+      LAST UPDATE — 07 AUG 2026
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">Summer break · Round 12 next</div>
+      <h1>The gap is fifty points and Ferrari is out of road.</h1>
+      <p class="lede">Kimi Antonelli takes a 50-point championship lead into the summer shutdown, with Hamilton chasing in the Ferrari and Verstappen's title defense unraveling in real time. Here's everything that matters before Zandvoort.</p>
+      <div class="hero-meta">
+        <span>ROUND 11 · HUNGARY COMPLETE</span>
+        <span>NEXT · NETHERLANDS · AUG 21–23</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h3 class="mono">DRIVERS' STANDINGS</h3>
+        <span class="mono">AFTER RD 11</span>
+      </div>
+      <div class="standings-row leader">
+        <span class="pos mono">01</span>
+        <span class="driver">Kimi Antonelli<span class="team">Mercedes</span></span>
+        <span class="pts mono">—</span>
+        <span class="gap mono">LEADER</span>
+      </div>
+      <div class="standings-row">
+        <span class="pos mono">02</span>
+        <span class="driver">Lewis Hamilton<span class="team">Ferrari</span></span>
+        <span class="pts mono">—</span>
+        <span class="gap mono">+50</span>
+      </div>
+      <div class="standings-row">
+        <span class="pos mono">03</span>
+        <span class="driver">George Russell<span class="team">Mercedes</span></span>
+        <span class="pts mono">—</span>
+        <span class="gap mono">+—</span>
+      </div>
+      <div class="standings-row">
+        <span class="pos mono">04</span>
+        <span class="driver">Max Verstappen<span class="team">Red Bull</span></span>
+        <span class="pts mono">—</span>
+        <span class="gap mono">+—</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="news">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <h2>Latest wire</h2>
+        <p class="sub">Straight off the paddock. Updated whenever mini_hamilton pulls fresh copy.</p>
+      </div>
+      <span class="section-tag mono">07 AUG 2026</span>
+    </div>
+
+    <div class="news-grid">
+      <div class="news-card feature">
+        <span class="tag mono">Championship</span>
+        <h3>Verstappen: "Of course I can easily stop, but I love racing" — inside a title fight slipping away</h3>
+        <p>Going into the summer break, Max Verstappen's radio outbursts have drawn criticism even from his own camp as Red Bull's championship math gets grimmer by the weekend. Meanwhile paddock chatter keeps circling a possible Verstappen-to-Aston Martin future, tangled up with Adrian Newey's new car project and Honda's power unit gains.</p>
+        <div class="meta"><span>Verstappen</span><span>Red Bull</span></div>
+      </div>
+
+      <div class="news-card">
+        <span class="tag mono">Ferrari</span>
+        <h3>Hamilton addresses Madring test run in Thursday roundup</h3>
+        <p>Hamilton spoke publicly on his recent test running as Ferrari looks to close a 50-point gap in the second half. Leclerc has also weighed in on the pair's midseason form.</p>
+        <div class="meta"><span>Hamilton</span><span>Ferrari</span></div>
+      </div>
+
+      <div class="news-card">
+        <span class="tag mono">Power unit</span>
+        <h3>Honda responds to reports of a 50bhp power gain</h3>
+        <p>Honda has pushed back on claims about a major power unit jump, a story with direct implications for both Aston Martin's current form and any Verstappen switch.</p>
+        <div class="meta"><span>Honda</span><span>Aston Martin</span></div>
+      </div>
+
+      <div class="news-card">
+        <span class="tag mono">Junior drivers</span>
+        <h3>Racing Bulls podium prediction puts Lawson or Lindblad in the Red Bull conversation</h3>
+        <p>With Red Bull's second seat still unsettled, a strong result from either Racing Bulls driver could reshape the 2027 lineup discussion heading into the back half of the season.</p>
+        <div class="meta"><span>Lawson</span><span>Lindblad</span></div>
+      </div>
+
+      <div class="news-card">
+        <span class="tag mono">Business</span>
+        <h3>Liberty Media posts half-year earnings as F1's calendar shifts continue</h3>
+        <p>Liberty's report to end of June lands alongside a reshuffled back-half calendar — Bahrain returns via Sepang, and Azerbaijan moves to a Saturday race for the first time since 2024.</p>
+        <div class="meta"><span>Liberty Media</span><span>Calendar</span></div>
+      </div>
+
+      <div class="news-card">
+        <span class="tag mono">Off track</span>
+        <h3>Alonso takes his summer-break purchase for a spin</h3>
+        <p>A lighter story from the shutdown: Fernando Alonso was spotted behind the wheel of a striking personal acquisition during the break — paddock speculation is already running.</p>
+        <div class="meta"><span>Alonso</span><span>Aston Martin</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="drivers">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <h2>Drivers to watch</h2>
+        <p class="sub">Storylines carrying into the second half of 2026.</p>
+      </div>
+      <span class="section-tag mono">GRID FOCUS</span>
+    </div>
+
+    <div class="driver-grid">
+      <div class="driver-card">
+        <div class="driver-photo"><span class="driver-num">12</span><span class="initials">K. ANTONELLI</span></div>
+        <div class="driver-info">
+          <div class="name">Kimi Antonelli</div>
+          <div class="team mono">Mercedes</div>
+          <div class="note">Rookie leading the championship at the summer break — graded A+ at the midseason mark, ahead of Hamilton's A-.</div>
+        </div>
+      </div>
+      <div class="driver-card">
+        <div class="driver-photo"><span class="driver-num">44</span><span class="initials">L. HAMILTON</span></div>
+        <div class="driver-info">
+          <div class="name">Lewis Hamilton</div>
+          <div class="team mono">Ferrari</div>
+          <div class="note">Chasing a 50-point deficit in his second Ferrari campaign. Addressed his Madring running this week.</div>
+        </div>
+      </div>
+      <div class="driver-card">
+        <div class="driver-photo"><span class="driver-num">1</span><span class="initials">M. VERSTAPPEN</span></div>
+        <div class="driver-info">
+          <div class="name">Max Verstappen</div>
+          <div class="team mono">Red Bull</div>
+          <div class="note">Title defense fading. Radio frustration under scrutiny, Aston Martin links persist into the break.</div>
+        </div>
+      </div>
+      <div class="driver-card">
+        <div class="driver-photo"><span class="driver-num">63</span><span class="initials">G. RUSSELL</span></div>
+        <div class="driver-info">
+          <div class="name">George Russell</div>
+          <div class="team mono">Mercedes</div>
+          <div class="note">Locked into the title picture alongside teammate Antonelli — Wolff has addressed tension between the pair.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="feeders">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <h2>The ladder — F2 &amp; GT3</h2>
+        <p class="sub">The next generation, and where the paddock's eyes are outside F1 proper.</p>
+      </div>
+      <span class="section-tag mono">FEEDER SERIES</span>
+    </div>
+
+    <div class="feeder-split">
+      <div class="feeder-col">
+        <div class="feeder-head">
+          <h3>F2 championship</h3>
+          <span class="badge f2 mono">AFTER RD 9</span>
+        </div>
+        <div class="feed-row">
+          <span class="pos mono">01</span>
+          <span class="who">Nikola Tsolov<small>Campos Racing</small></span>
+          <span class="val mono">167 PTS</span>
+        </div>
+        <div class="feed-row">
+          <span class="pos mono">02</span>
+          <span class="who">Gabriele Minì<small>—</small></span>
+          <span class="val mono">147 PTS</span>
+        </div>
+        <div class="feed-row">
+          <span class="pos mono">03</span>
+          <span class="who">Rafael Câmara<small>—</small></span>
+          <span class="val mono">145 PTS</span>
+        </div>
+        <p class="feeder-note">Three drivers within 22 points with five rounds left. Tsolov strung together three straight wins through Spielberg and Silverstone; Câmara answered with a win at Spa and a podium in Budapest to keep the fight alive into the break.</p>
+      </div>
+
+      <div class="feeder-col">
+        <div class="feeder-head">
+          <h3>GT3 &amp; endurance watch</h3>
+          <span class="badge gt3 mono">CROSSOVER</span>
+        </div>
+        <div class="feed-row">
+          <span class="pos mono">—</span>
+          <span class="who">F1 alumni on the entry lists<small>GT World Challenge / IMSA</small></span>
+          <span class="val mono">ONGOING</span>
+        </div>
+        <div class="feed-row">
+          <span class="pos mono">—</span>
+          <span class="who">Junior-series graduates<small>Watch for GT3 seat announcements</small></span>
+          <span class="val mono">2026/27</span>
+        </div>
+        <p class="feeder-note">GT3 and endurance racing keep pulling names in and out of the F1 conversation — drivers dropped from junior programs often resurface here. This section gets filled in with specifics as mini_hamilton scripts dedicated GT3 coverage.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="calendar">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <h2>Rest of season</h2>
+        <p class="sub">2026 calendar from the summer break onward.</p>
+      </div>
+      <span class="section-tag mono">22-RACE SEASON</span>
+    </div>
+
+    <div class="cal-strip">
+      <div class="cal-item">
+        <div class="rnd mono">ROUND 11</div>
+        <div class="gp">Hungary</div>
+        <div class="dt mono">COMPLETE</div>
+      </div>
+      <div class="cal-item next">
+        <div class="rnd hl mono">ROUND 12 · NEXT</div>
+        <div class="gp">Netherlands</div>
+        <div class="dt mono">AUG 21–23</div>
+      </div>
+      <div class="cal-item">
+        <div class="rnd mono">ROUND 13</div>
+        <div class="gp">Italy</div>
+        <div class="dt mono">SEP 04–06</div>
+      </div>
+      <div class="cal-item">
+        <div class="rnd mono">ROUND 14</div>
+        <div class="gp">Spain</div>
+        <div class="dt mono">SEP 11–13</div>
+      </div>
+      <div class="cal-item">
+        <div class="rnd mono">ROUND 15</div>
+        <div class="gp">Azerbaijan</div>
+        <div class="dt mono">SEP 26 · SAT RACE</div>
+      </div>
+      <div class="cal-item">
+        <div class="rnd mono">ROUND 16</div>
+        <div class="gp">Malaysia (Bahrain GP)</div>
+        <div class="dt mono">OCT 02–04</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap footer-row">
+    <span class="mono">MINIHAMILTON — BUILT AND UPDATED BY MINI_HAMILTON</span>
+    <div class="footer-links">
+      <a href="#news">News</a>
+      <a href="#drivers">Drivers</a>
+      <a href="#feeders">F2 / GT3</a>
+      <a href="#calendar">Calendar</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const headlines = [
+    "VERSTAPPEN ON THE SUMMER BREAK: OF COURSE I CAN EASILY STOP, BUT I LOVE RACING",
+    "HAMILTON ADDRESSES MADRING RUN AHEAD OF ZANDVOORT",
+    "HONDA RESPONDS TO REPORTS OF 50BHP POWER GAIN",
+    "TSOLOV LEADS F2 BY 22 POINTS WITH FIVE ROUNDS TO GO",
+    "AZERBAIJAN GP MOVES TO SATURDAY RACE DAY — FIRST SINCE 2024",
+    "BAHRAIN GP RETURNS TO CALENDAR AT SEPANG IN OCTOBER",
+    "ANTONELLI HOLDS A 50-POINT LEAD INTO THE SUMMER SHUTDOWN"
+  ];
+  document.getElementById('tickerTrack').innerHTML =
+    headlines.map(h => `<span>${h}</span>`).join('');
+</script>
+
+</body>
+</html>
